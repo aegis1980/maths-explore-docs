@@ -118,6 +118,7 @@ The editor can display over 800 LaTeX commands. The engine computes a subset, an
 | `\begin{vmatrix} … \end{vmatrix}` | The determinant of that matrix. |
 | `M^{\top}`, `M^{\mathrm{T}}`, `M^{\intercal}` | Transpose. |
 | `v\left[2\right]` or `v[2]`, `M\left[1,2\right]` | An element, counting from 1. |
+| `v\left[2:4\right]`, `M\left[1:2,2\right]` | A run of elements, both ends included; `\colon` works for the colon. See [Matrices](/guides/matrices/#a-range-reads-a-run). |
 | `\land` or `\wedge`, `\lor` or `\vee`, `\lnot` or `\neg` | And, or, not, in conditions. |
 | `\to` or `\rightarrow` | The symbolic arrow. See [Symbolic maths](/guides/symbolic-maths/). |
 | `\int_{a}^{b} f\,dx` | A definite integral, worked out numerically; nested for a double or triple integral. See [Integrals](/guides/integrals/). |

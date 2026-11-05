@@ -1,9 +1,9 @@
 ---
 title: Sections
-description: Steel section properties from about 4,500 standard sections, inserted as definitions or kept under a member name like b1.
+description: Steel section properties from about 4,500 standard sections, or your own sections imported from a file, inserted as definitions or kept under a member name like b1.
 ---
 
-About 4,500 structural steel sections (beams, columns, channels, angles, tees, piles and hollow sections) from AS/NZS, ASTM and BS/EN tables. Pick one and its properties land on the calcsheet, units attached. No more copying $Z_x$ out of a table (or copying it wrong).
+About 4,500 structural steel sections (beams, columns, channels, angles, tees, piles and hollow sections) from AS/NZS, ASTM and BS/EN tables. Pick one and its properties land on the calcsheet, units attached. No more copying $Z_x$ out of a table (or copying it wrong). Sections of your own, calculated from a drawing, [import from a file](#import-your-own-sections) and behave the same way.
 
 Two ways to use one:
 
@@ -85,6 +85,58 @@ Open a member on **In worksheet**:
 - **Change section**: swaps in another section, keeping the name and symbols. Properties the new one lacks go undefined, and the panel says so: *The new section lacks 1 previously referenced property — those references now show as undefined.*
 - **Refresh**: fetches the values again, for when the source data is corrected.
 - **Remove**: deletes it. The dialog counts the references left undefined.
+
+## Import your own sections
+
+The catalogue holds standard rolled sections. A facade mullion, a cold-formed channel, a built-up box, anything cut from a drawing: not in any catalogue. [sectionprops.com](https://sectionprops.com) will calculate one from a DXF and hand you the result as a file, and this panel reads that file.
+
+**Import sections…** sits at the top of **Catalogue**. Choose one file or several. They are read here in your browser and nothing is uploaded, which is also why it works when the catalogue itself will not load.
+
+Each section in the file gets:
+
+- a row of its own under a **My sections** standard, named as you named it in SectionProps
+- its outline, drawn from the geometry in the file
+- the 26 properties it carries, in your units
+
+![The Sections panel after an import: the Import sections button, the message Imported 2 sections, and mullion_male.dxf expanded to its outline and twenty-six properties from A g to A sy](../../../assets/sections/imported.png)
+
+From there it is an ordinary section. Tick properties and press **+** to insert them, or give it a member name and keep every property in the background, exactly as above. The inserted heading cites the drawing it came from (*Imported from mullion_male.dxf*) in place of a standard, table and page, because there is no standard behind it.
+
+The panel reports what it did: *Imported 2 sections.*, *Updated 1 section.*, *1 section already current.* A file that is not one of these downloads is refused by name: *notes.json is not a section file downloaded from sectionprops.com.* The limit is 8 MB a file, which is also the largest SectionProps will write.
+
+### The symbols are the drawing's axes
+
+A calculated section follows no design standard, so it has no major or minor axis to name: $x$ and $y$ are the drawing's horizontal and vertical, 11 and 22 the principal axes through the centroid, and the moduli are named for the fibre they belong to. The **Notation** setting does not touch any of this, and these symbols are the same for every imported section.
+
+| Property | Symbol |
+| :-- | :-- |
+| Cross-section area | $A_g$ |
+| Perimeter | $P_s$ |
+| Centroid, x and y | $x_c$, $y_c$ |
+| Second moment of area, x and y | $I_x$, $I_y$ |
+| Product moment of area | $I_{xy}$ |
+| Second moment of area, principal axes | $I_{11}$, $I_{22}$ |
+| Elastic modulus, x axis, top and bottom fibre | $Z_{x.top}$, $Z_{x.bottom}$ |
+| Elastic modulus, y axis, right and left fibre | $Z_{y.right}$, $Z_{y.left}$ |
+| Plastic modulus, x and y | $S_x$, $S_y$ |
+| Plastic modulus, principal axes | $S_{11}$, $S_{22}$ |
+| Radius of gyration, x and y | $r_x$, $r_y$ |
+| Angle from x to the major principal axis | $\phi_p$ |
+| Torsion constant | $J_t$ |
+| Warping constant | $I_w$ |
+| Shear centre, x and y | $x_s$, $y_s$ |
+| Shear area, parallel to x and y | $A_{sx}$, $A_{sy}$ |
+
+Geometry only. There is no mass per metre, no grade and no material in the file, so none of those appear.
+
+### Worth knowing
+
+- **They live in the calcsheet.** Imported sections are saved inside the file, so the calculation travels with the sections it was built on: send someone the calcsheet and they get both. One **Undo** takes an import straight back out, and **Remove from this worksheet** in a section's property list removes it for good.
+- **Re-importing is safe.** A section you already hold is replaced only when the arriving copy is newer, so importing the same file twice changes nothing the second time. Recalculate a section in SectionProps, download it again, import it again, and the values update under the same member name.
+- **An unsolved property is left out, not zeroed.** Plastic and warping quantities come from a solver that can fail on an awkward outline. Where it did, the property is simply absent and SectionProps' own warning appears under the property list. Nothing is quietly rounded to zero.
+- **Refresh and Change section need the file.** A member named from an imported section keeps working forever, because its values are numbers on the sheet. But **Refresh** and **Change section** read the imported section itself, so if you have removed it, import the file again first.
+
+The *Facade panel and supporting mullion* sample is built this way: the two halves of a split curtain wall mullion, imported, sharing the wind load by stiffness and checked to AS 1664.1.
 
 ## Settings
 

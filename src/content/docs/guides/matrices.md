@@ -43,6 +43,30 @@ $$
 
 Type the name, then an opening square bracket, or use the **vᵢ** and **Mᵢⱼ** buttons, which add the bracket after the name you've just typed and leave the caret on the index. The index can be any expression: with $i := 2$ and $j := 1$, $v[i] + M[j, 2]$ is $6$.
 
+### A range reads a run
+
+Put a colon between two indexes and you get every element from the first to the second, **both ends included**. With $w := [10, 20, 30, 40]$ and the $M$ above:
+
+$$
+\begin{aligned}
+w[2{:}3] &= \begin{pmatrix} 20 \\ 30 \end{pmatrix} \\
+M[1{:}2,\, 2] &= \begin{pmatrix} 2 \\ 4 \end{pmatrix} \\
+\operatorname{sum}(w[2{:}4]) &= 90
+\end{aligned}
+$$
+
+The last line is what a range is mostly for: `sum`, `mean`, `max` and `min` over part of a vector, or down one column of a matrix. It is also how you [total a table's column without its header](/guides/tables/#totalling-a-column-from-a-maths-block). The ends can be expressions: with $i := 2$, $w[i{:}i+1]$ is the same $20$ and $30$.
+
+Inside square brackets the colon key types a plain colon. Anywhere else in a maths block it still types `:=`.
+
+Things to know:
+
+- **A run is a vector.** A range with a fixed index beside it gives a plain list, shown as a column and indexed with one number. That holds even when it was cut from a row: $M[2, 1{:}2]$ is $3$ and $4$, stacked. Two ranges give a matrix; $M[1{:}2, 1{:}2]$ is $M$ again.
+- **Smaller end first.** A range counts upwards, so `w[3:2]` is refused: *Range 3:2 runs backwards — put the smaller index first*. When the ends are variables, the message shows what they came to.
+- **Both ends must exist.** `w[2:9]` on four elements reports *Index out of range*.
+- **Both ends must be written.** There is no "to the end", no whole-column `M[:, 2]` and no step.
+- **Only inside an index.** `1:3` on its own is not a list of numbers; it reports *Undefined function Colon*.
+
 ### A subscript is a name, not an index
 
 This is the one rule worth remembering. Typing a subscript ($v_2$, $M_{12}$, $M_{1,2}$) gives you a **variable called that**, never an element. That is deliberate: Eurocode names like $N_{b,Rd}$ are everyday subscripts, and they must stay names.
@@ -99,7 +123,7 @@ $$
 \end{aligned}
 $$
 
-One gotcha: a row or column pulled out with `row` or `column` is still two-dimensional (a $1 \times n$ or $n \times 1$ matrix, not a vector) – index it with two numbers, `r[1, 2]`.
+One gotcha: a row or column pulled out with `row` or `column` is still two-dimensional (a $1 \times n$ or $n \times 1$ matrix, not a vector) – index it with two numbers, `r[1, 2]`. A [range](#a-range-reads-a-run) gives a plain vector instead.
 
 ## Units
 
@@ -126,7 +150,7 @@ A comparison of two vectors gives a vector of true/false values, and as an asser
 ## Elsewhere in the app
 
 - **The Navigate sidebar** lists every matrix-valued definition under **Matrices & Tables**, so you can jump to one.
-- **A table block is a matrix.** Its name holds the whole grid, header row and key column included, indexed exactly as above: $T[2, 1]$ is the first key. See [Tables](/guides/tables/).
+- **A table block is a matrix.** Its name holds the whole grid, header row and key column included, indexed exactly as above: $T[2, 1]$ is the first key, and a range such as $T[2{:}4, 3]$ reads a column without its header. See [Tables](/guides/tables/).
 - **Functions take matrices.** A function you define, $g(w) := \operatorname{sum}(w)$, can be called with a matrix or a vector, literal or named.
 
 ## See also

@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: Build a table block of values, then read it from your maths with lookup, interp and interp2, by key, by linear interpolation, or bilinearly across a grid.
+description: Build a table block of values, then read it from your maths with lookup, interp and interp2, by key, by linear interpolation, or bilinearly across a grid. Cells reference each other spreadsheet-style, with fill down.
 ---
 
 A **table block** holds a grid of values (bolt sizes, section properties, a modification factor against duration) that the rest of your calcsheet can read by key or by interpolation. It's the sixth block type, alongside maths, text, diagram, function and page-break blocks.
@@ -57,8 +57,30 @@ A blank body cell is simply empty.
 Two things a body cell can't be: a definition (no `:=`, giving *"A table cell holds a value, not a definition"*), or something that isn't a single value, like a matrix or a function.
 
 :::note
-Typing a bare word such as `M12` in a **body** cell is an error, because there it reads as maths. The message tells you how to fix it: type it as text. Use the **abc** button in the toolbar's **Tables** group, or press **Shift+Alt+T**, to switch into text mode. In header and key cells you don't need this.
+Typing a bare word such as `M12` in a **body** cell is an error, because there it reads as maths: *"Undefined symbol M12 — use the abc button for a text label"*. So type it as text. Press `'` in the empty cell, use the **abc** button in the toolbar's **Tables** group, or press **Shift+Alt+T**; all three switch the cell into text mode. The apostrophe only does this as the first key in an empty cell (it isn't part of the label); later in a cell it is just an apostrophe. In header and key cells you don't need any of this.
 :::
+
+## Cell references and fill down
+
+Body cells can read **other cells in the same table**, spreadsheet-style: an uppercase column letter and a row number, typed bare. `B2` is a cell; `B_2` with a subscript is a variable, the same as everywhere else – one spelling each, no guessing.
+
+The addressing covers the whole grid, and it matches the matrix indexing below: `A1` is the top-left header cell, so column A is the key column, row 1 is the header row, and the first body cell is `B2`. While you're editing a cell, the column letters and row numbers ghost in around the grid (the letters borrow the name's row; the name comes back when you leave), so you're never counting columns. References show orange in the cell, the way units show blue and text shows amber.
+
+| case | $P$ | $P_d$ |
+| :-- | :-- | :-- |
+| 1 | `40.kN` | `B2*1.35` |
+| 2 | `65.kN` | `B3*1.35` |
+| total | `sum(B2:B3)` | `sum(C2:C3)` |
+
+Each formula cell shows its value, so this grid reads $54\ \mathrm{kN}$, $87.75\ \mathrm{kN}$ and the two totals – and recalculates when the inputs change. A reference to a key or header cell gives its label, or its number when the key is numeric.
+
+**Ranges feed the aggregates.** `B2:B4` is a vector, ready for `sum`, `mean`, `max`, `min` and the rest; a rectangle such as `B2:C4` is a submatrix. A bare range can't be a cell's whole value – a cell holds a single value, as ever.
+
+**References follow reading order.** Cells evaluate top to bottom then left to right, like the sheet itself, so a cell may only use cells on rows above it, or to its left in its own row. Reference forward and the cell tells you: *"C2 comes after this cell — use cells above or to the left"*. A blank cell, an errored cell and a cell off the grid each get their own message too. In practice derived columns go to the right and totals rows at the bottom, which is where you'd put them anyway.
+
+**Fill down.** Write a formula once, then press **Ctrl+D**, or right-click and choose **Fill Down**: the formula is copied into every body cell below it in the column, references shifted to match – `B2*1.35` fills in as `B3*1.35`, then `B4*1.35` – overwriting what's below, as one undo step. References are relative, always; there is no `$B$2` anchoring. A value every row shares doesn't want pinning to a cell: define it as a named variable above the table, where it has a name.
+
+Outside a table none of this applies. `B2` in a maths block is just maths.
 
 ## Moving around and resizing
 
@@ -149,11 +171,33 @@ $$
 
 This is the same indexing as any matrix you type by hand (see [Matrices](/guides/matrices/)). Conversely, `lookup`, `interp` and `interp2` work just as well on a matrix typed directly in a maths block, as long as it has a header row and a key column.
 
+### Totalling a column from a maths block
+
+Inside the table, a totals row does it: `sum(B2:B4)`, as [above](#cell-references-and-fill-down). From a maths block below the table, index the table with a **range**: two row numbers with a colon between them, both included. For the bolt table, named $T$:
+
+$$
+\begin{aligned}
+\operatorname{sum}(T[2{:}4,\, 3]) &= 486.3\ \mathrm{mm^2} \\
+\operatorname{mean}(T[2{:}4,\, 2]) &= 16\ \mathrm{mm} \\
+\operatorname{max}(T[2{:}4,\, 2]) &= 20\ \mathrm{mm} \\
+\operatorname{min}(T[2{:}4,\, 2]) &= 12\ \mathrm{mm}
+\end{aligned}
+$$
+
+Rows 2 to 4 of column 3, then of column 2. Units come along: a column in mm² totals in mm². Inside the square brackets the colon key types a plain colon, not the `:=` it types elsewhere in a maths block.
+
+Two things to watch:
+
+- **Start at row 2.** Row 1 is the header, and a label doesn't add: include it and you get *"Cannot convert "A_s" to a number"*.
+- **The range doesn't grow with the table.** There is no "to the last row"; both numbers are written out. Add a bolt and $T[2{:}4, 3]$ still stops at row 4, without complaint – widen it yourself. (A range that runs past the last row does complain: *"Index out of range"*.)
+
+The rest of the rules for ranges are in [Matrices](/guides/matrices/#a-range-reads-a-run).
+
 ## Display and rounding
 
 A cell you typed as a plain value shows exactly as you typed it. A computed cell shows its result, rounded to the block's decimal places, set per table and falling back to the calcsheet default.
 
-A cell that fails is marked in the grid, and the error also stops the table defining its name, in the same way a bad maths block does.
+A cell that fails is marked in the grid, and the error also stops the table defining its name, in the same way a bad maths block does. The message sits under the grid, led by the cell it came from (*"B2: Undefined symbol x"*), and wraps to the table's width. Only the first failing cell is reported there; fix it and the next one takes its place. Hover a marked cell for its own message.
 
 ## Elsewhere in the app
 
@@ -165,3 +209,4 @@ A cell that fails is marked in the grid, and the error also stops the table defi
 ## See also
 
 - [Table functions](/reference/table-functions/): signatures, rules and messages at a glance
+- [Keyboard shortcuts](/guides/keyboard-shortcuts/#in-a-table): the keys inside the grid, fill down included

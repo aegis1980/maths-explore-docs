@@ -75,7 +75,7 @@ Click an empty spot on a page and the insertion beacon appears there with its to
 
 | Keys | Does |
 | :-- | :-- |
-| <kbd>:</kbd> | Types the assignment `:=`. Inside a subscript it first hops out, so `A_3 :=` comes out right. |
+| <kbd>:</kbd> | Types the assignment `:=`. Inside a subscript it first hops out, so `A_3 :=` comes out right. Inside square brackets it types a plain colon instead, for a range such as `v[2:5]`. |
 | <kbd>#</kbd> | In an empty block, inserts a function-definition template. |
 | <kbd>Enter</kbd> | Finishes the block and opens a new maths block below it. |
 | <kbd>Space</kbd> | Inside a subscript or superscript: leaves the script. Anywhere else: a visible space, ignored when the maths is evaluated. |
@@ -113,7 +113,8 @@ In a description block under a maths block, <kbd>Ctrl</kbd> + <kbd>B</kbd> is bo
 | <kbd>Enter</kbd> | Down one row. On the last row, appends a new one. |
 | <kbd>Escape</kbd> | Leave the cell. |
 | <kbd>Tab</kbd> or <kbd>Enter</kbd> in the name field | Into the first cell. |
-| <kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> | Type the cell as text. A word in a body cell is otherwise read as maths. |
+| <kbd>'</kbd> in an empty cell, or <kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> | Type the cell as text. A word in a body cell is otherwise read as maths. |
+| <kbd>Ctrl</kbd> + <kbd>D</kbd> | Fill down: the cell's formula copied into every cell below it in its column, cell references shifted to match – `B2·2` fills in as `B3·2`, then `B4·2`. Body cells only, and it overwrites what's below. Also on the block's right-click menu. |
 
 ## In a diagram
 
