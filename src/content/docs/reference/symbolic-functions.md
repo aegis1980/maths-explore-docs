@@ -1,12 +1,12 @@
 ---
 title: Symbolic functions
-description: The symbolic operations simplify, expand, factor, derivative and solve, one entry each with signature, parameters, returns, errors and an example. Integrate, symbolic and numerical, is in the functions reference.
+description: The symbolic operations simplify, expand, factor, derivative, solve and rearrange, one entry each with signature, parameters, returns, errors and an example. Integrate, symbolic and numerical, is in the functions reference.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
 ---
 
-For how these behave on a calcsheet, including the substitution rules, the arrow spelling and the toolbar, see [Symbolic maths](/guides/symbolic-maths/). The sixth, `integrate`, is a formula without limits and a number with them, so its entry is with the other functions: [integrate](/reference/functions/#integrate).
+For how these behave on a calcsheet, including the substitution rules, the arrow spelling and the toolbar, see [Symbolic maths](/guides/symbolic-maths/). One more, `integrate`, is a formula without limits and a number with them, so its entry is with the other functions: [integrate](/reference/functions/#integrate).
 
 ## simplify
 
@@ -203,3 +203,81 @@ $$
 $$
 
 $\operatorname{solve}\left(x^2 = 4,\; x\right)$ gives the same result.
+
+## rearrange
+
+```text
+rearrange(f, parameter)
+rearrange(f, parameter, n)
+rearrange(f, parameter, true)
+rearrange(f, parameter, n, true)
+```
+
+Makes one parameter of a function you have defined the subject of its formula. The formula is written in the function's own name, which stands for its value, and its other parameters, so it is used as the right-hand side of a new function that takes those as its parameters.
+
+### Parameters
+
+| Parameter | Meaning |
+| :-- | :-- |
+| `f` | One of the sheet's own functions, defined above the block, by name alone: `z`, not `z(x, y)`. |
+| `parameter` | The parameter of `f` to make the subject. A plain name. |
+| `n` | Optional. Which solution to take when there are several: a whole number from 1, with the solutions counted smallest first. |
+| `true` | Optional, always last. Shows the working in place of the formula. |
+
+### Returns
+
+The formula for `parameter`, as an expression. As the whole right-hand side of a function definition it defines that function, and the formula is shown beside the definition. The new function's parameters must include every name in the formula, in any order. On its own the call shows the formula and defines nothing.
+
+The function it defines is an ordinary one: it follows `f` when `f` changes, accepts values with units, and can be used in the other symbolic operations.
+
+Complex solutions are left out, so a cube has one solution and a square two. Each formula is checked numerically against `f` before it is shown. A formula reached by undoing a square root or a trigonometric function holds only where `f` has a solution: $y = z^2 - x$ from $z = \sqrt{x + y}$ is right for $z \ge 0$.
+
+With `true` last, the block shows the working: the function's formula, one line for each operation undone, and `parameter` on its own. The steps are shown where `parameter` appears once in the formula; where it appears more than once, the working is the first and last of those lines. The function defined is the same either way.
+
+### Errors
+
+| Message | When |
+| :-- | :-- |
+| *rearrange expects 2 arguments, rearrange(function, parameter), then a number to choose between several solutions, rearrange(function, parameter, 2), and true last to show the working: rearrange(function, parameter, true)* | Wrong number of arguments, or the number and `true` in the wrong order |
+| *rearrange takes a function by its name, without its brackets, as in rearrange(z, x)* | The first argument is written with its brackets, or is not a name |
+| *rearrange expects the parameter to make the subject as its second argument, as in rearrange(z, x)* | The second argument is not a plain name |
+| *q is not a function the sheet defines above this — rearrange works on one of the sheet's own functions, by name, as in rearrange(f, x)* | The first argument names a variable, a built-in function, or nothing defined above the block |
+| *t is not a parameter of z(x, y)* | The second argument is not one of the function's parameters |
+| *rearrange(z, y) is a formula in z and x, so the function it defines takes those as its parameters: y(z, x) := rearrange(z, y)* | The function being defined does not take every name in the formula as a parameter |
+| *y has 2 solutions: 1: -sqrt(f / x), 2: sqrt(f / x) — write rearrange(f, y, 2) to choose one* | There are several solutions and no number chooses one |
+| *y has 2 solutions here, so the third argument is a whole number from 1 to 2* | The number names no solution |
+| *y has one solution here, so rearrange needs no number to choose it* | A number other than 1 is given where there is one solution |
+| *rearrange cannot make y the subject of h — h(x, y) does not use y* | The function's formula does not contain the parameter |
+| *rearrange cannot make y the subject of h — it cannot undo if(…)* | The parameter is inside a function with no inverse here, such as `if`, `max` or `min` |
+| *rearrange cannot make y the subject of h — for a value, search a range with root(f, a, b)* | No formula exists or none was found, as for $y + x \sin y$ |
+| *A definition used here refers to itself, so it cannot be worked out symbolically* | A function in the formula refers to itself, or definitions nest more than eight deep |
+
+### Example
+
+$$
+\begin{aligned}
+z(x, y) &:= 2x + 2y \\
+y(z, x) &:= \operatorname{rearrange}\left(z,\; y\right) = \frac{z}{2} - x \\
+y(10, 2) &= 3
+\end{aligned}
+$$
+
+Where there are two solutions, the number takes one:
+
+$$
+\begin{aligned}
+f(x, y) &:= x \cdot y^2 \\
+y(f, x) &:= \operatorname{rearrange}\left(f,\; y,\; 2\right) = \sqrt{\frac{f}{x}}
+\end{aligned}
+$$
+
+With the working shown, $y(z, x) := \operatorname{rearrange}\left(z,\; y,\; \mathrm{true}\right)$ reads:
+
+$$
+\begin{aligned}
+z &= 2 \cdot x + 2 \cdot y \\
+z - 2 \cdot x &= 2 \cdot y \\
+\frac{z - 2 \cdot x}{2} &= y \\
+y &= \frac{z}{2} - x
+\end{aligned}
+$$

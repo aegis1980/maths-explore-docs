@@ -1,9 +1,9 @@
 ---
 title: Symbolic maths
-description: Rearrange, factorise, differentiate and integrate expressions instead of just evaluating them, with simplify, expand, factor, derivative, solve and integrate, in both the function-call and Mathcad arrow spellings.
+description: Rearrange, factorise, differentiate and integrate expressions instead of just evaluating them, with simplify, expand, factor, derivative, solve and integrate in both the function-call and Mathcad arrow spellings, and rearrange to make another quantity the subject of a formula.
 ---
 
-Most maths blocks produce a number. The symbolic operations, `simplify`, `expand`, `factor`, `derivative`, `solve` and `integrate`, produce **another expression** instead, so you can rearrange algebra, factorise a polynomial, differentiate or integrate a formula, or find the roots of an equation without working them out by hand.
+Most maths blocks produce a number. The symbolic operations, `simplify`, `expand`, `factor`, `derivative`, `solve`, `integrate` and `rearrange`, produce **another expression** instead, so you can tidy algebra, factorise a polynomial, differentiate or integrate a formula, find the roots of an equation, or turn a formula round to make another quantity its subject, without working them out by hand.
 
 A symbolic result is shown after the usual $=$, as maths rather than a figure. Type `derivative(x^3 + 2x, x)` and the block reads:
 
@@ -156,6 +156,8 @@ Both return every root, as a vector, with the real roots in ascending order, $-2
 `solve` handles **polynomials up to cubic** with a single remaining unknown. For anything else, such as a trigonometric equation, there is no closed form to give you, so `solve` says so and points you at `root(f, a, b)`, which finds a root numerically between two bounds you choose.
 :::
 
+`solve` hands back numbers. To turn a formula round and get another formula, with the other quantities still unknown, use [rearrange](#rearrange).
+
 ## integrate
 
 Finds the antiderivative of an expression with respect to the variable you name last, with no constant of integration:
@@ -167,6 +169,62 @@ $$
 Because of rule 2, $F(x) := \operatorname{integrate}(f(x),\, x)$ is a callable function, and $F(b) - F(a)$ an exact definite integral. Integration also nests with the other operations: differentiate the result and you get the expression back.
 
 With limits, `integrate(expression, x, a, b)` is a different thing: a definite integral, worked out numerically, so its answer is always a number. [Integrals](/guides/integrals/) covers both, including the integral sign as a third spelling and what the formula can't do.
+
+## rearrange
+
+A formula gives one quantity from the others. The job often wants it the other way round: the load for a deflection, not the deflection for a load. `rearrange` takes one of your own functions and makes one of its parameters the subject:
+
+$$
+\begin{aligned}
+z(x, y) &:= 2x + 2y \\
+y(z, x) &:= \operatorname{rearrange}\left(z,\; y\right) = \frac{z}{2} - x \\
+y(10, 2) &= 3
+\end{aligned}
+$$
+
+Three things set it apart from the other operations:
+
+- **The function goes in by name alone**: `z`, not `z(x, y)`, which would be its value.
+- **The formula is written in the function's own name and its other parameters.** The name stands for the function's value, so those are the parameters the new function takes: $y(z, x)$ here, in either order. Get the left-hand side wrong and the block gives you the line to write.
+- **The formula shows beside the definition without being asked.** Other function definitions hide their evaluation; this formula appears nowhere else on the sheet. Right-click and choose **Hide Evaluation** if you would rather not see it.
+
+What you get is an ordinary function. It follows the original when you edit it, carries units ($y(10\ \mathrm{m},\; 2\ \mathrm{m}) = 3\ \mathrm{m}$, which `solve` cannot do), and works inside the other operations: differentiate it, or rearrange it back. On its own, without the $y(z, x) :=$ in front, the call shows the formula and defines nothing.
+
+### When there are several solutions
+
+A square has two roots, and `rearrange` will not pick one for you. With $f(x, y) := x \cdot y^2$, asking for $y$ gets:
+
+*y has 2 solutions: 1: -sqrt(f / x), 2: sqrt(f / x) — write rearrange(f, y, 2) to choose one*
+
+Add the number as a third argument. Solutions are numbered smallest first, so of a plus-or-minus pair the negative is 1 and the positive is 2:
+
+$$
+y(f, x) := \operatorname{rearrange}\left(f,\; y,\; 2\right) = \sqrt{\frac{f}{x}}
+$$
+
+Complex roots are left out, so a cube gives its one real root and needs no number.
+
+### Showing the working
+
+Put `true` last and the block shows how it got there, one operation undone per line. $y(z, x) := \operatorname{rearrange}\left(z,\; y,\; \mathrm{true}\right)$ reads:
+
+$$
+\begin{aligned}
+z &= 2 \cdot x + 2 \cdot y \\
+z - 2 \cdot x &= 2 \cdot y \\
+\frac{z - 2 \cdot x}{2} &= y \\
+y &= \frac{z}{2} - x
+\end{aligned}
+$$
+
+With a solution number, the number comes first: `rearrange(f, y, 2, true)`. The working changes what is shown, never the function.
+
+### What it can't do
+
+- **Steps need the parameter to appear once.** Where it appears twice, as in $x \cdot y + k \cdot y$, the formula is still found, but the working is only its first and last line.
+- **Some formulas have no rearrangement.** $y + x \sin y$ has no closed form for $y$. `rearrange` says so and points you at `root(f, a, b)`. It also stops at a function it cannot undo, such as `if`, `max` or `min`, and names the one in its way.
+- **A square root only runs one way.** From $z = \sqrt{x + y}$ you get $y = z^2 - x$, which is right for $z \ge 0$. Give it $z = -3$ and it still returns a number – one that means nothing, because no $y$ has a square root of $-3$. The same goes for the inverse trigonometric functions outside their range.
+- **Every formula is checked** numerically against your function before it is shown, and one that fails is never shown.
 
 ## The arrow spelling
 
@@ -219,14 +277,14 @@ $$
 
 Only an arrow at the **top level** of the expression is the symbolic operator. An arrow inside brackets belongs to whatever you wrote it for and is left alone.
 
-If you use a keyword the arrow does not recognise, the block tells you which six it does know: `simplify`, `expand`, `factor`, `derivative`, `solve` and `integrate`.
+If you use a keyword the arrow does not recognise, the block tells you which six it does know: `simplify`, `expand`, `factor`, `derivative`, `solve` and `integrate`. `rearrange` is not one of them: it has the function-call spelling only.
 
 ## Inserting from the toolbar
 
 The maths toolbar has a **Symbolics** group containing both spellings:
 
 - **→** on its own, then **→simplify**, **→expand**, **→factor**, **→solve**, **→derivative** and **→integrate** for the arrow form. Each keyword button writes the whole $\to \text{keyword}$, which also keeps the keyword upright rather than leaving it in the italic maths face.
-- **derivative()**, **integrate()**, **solve()**, **simplify()**, **expand()** and **factor()** for the function-call form: the spelling that nests inside another operation, and the one autosuggest offers as you type.
+- **derivative()**, **integrate()**, **solve()**, **rearrange()**, **simplify()**, **expand()** and **factor()** for the function-call form: the spelling that nests inside another operation, and the one autosuggest offers as you type.
 - **∫dx**, the integral sign without limits: the antiderivative written as typeset maths.
 
 For **→solve**, **→derivative** and **→integrate**, the variable is left as an empty placeholder for you to fill in.

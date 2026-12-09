@@ -1,6 +1,6 @@
 ---
 title: Text blocks
-description: Write the prose around your maths, with headings that number themselves through the sheet, inline maths, live calcsheet properties and spell check.
+description: Write the prose around your maths, with headings that number themselves through the sheet, inline maths, values quoted live from the sheet, calcsheet properties and spell check.
 ---
 
 A **text block** holds the words on a calcsheet: the title, the headings, the design basis, the note that says why you picked that load factor. It formats as you type, renders when you click away, and keeps its heading numbers in step with the rest of the sheet. (Underneath, it's Markdown. You never need to know that, but it helps if you do.)
@@ -106,7 +106,7 @@ Click away and it's typeset:
 
 ![The same block rendered: the design stress sigma d must not exceed f y over gamma M0, with a second line of prices left as plain text](../../../assets/text-blocks/inline-maths.png)
 
-Inline maths is typography, not calculation. It isn't evaluated and doesn't know the sheet's variables; to show a value, use a maths block.
+Inline maths is typography, not calculation. It isn't evaluated and doesn't know the sheet's variables; to put a result in a sentence, [quote it from the sheet](#values-from-the-sheet).
 
 The rules for which dollar sign starts maths are there so that prices stay prices:
 
@@ -116,6 +116,45 @@ The rules for which dollar sign starts maths are there so that prices stay price
 - Nothing inside backticks is maths.
 
 That's why `$50 a tonne, rebar $30` above stays as text: the second dollar sign has a space in front of it, so it can't close anything. If the LaTeX between a pair can't be typeset, the block shows the source in code type instead.
+
+## Values from the sheet
+
+A summary that types out its results is out of date the moment someone changes an input. Quote the result instead: `{=name}` in a text block shows what the block defining *name* shows, and follows it when the sheet changes. `A {=L_s} span carrying {=w_d} sees a midspan moment of {=M_d}.` reads:
+
+![Three maths blocks defining a span of 6 m, a load of 4.5 kN/m and a moment of 20.25 kN·m, and below them a sentence quoting all three](../../../assets/text-blocks/live-values.png)
+
+Change the span to 8 m and the sentence says 8 m and 36 kN·m, with no edit to the text.
+
+### Writing a token
+
+The name is the one on the left of the block's `:=`, written plainly: `M_d` for $M_d$, `delta_lim` for $\delta_{lim}$ (a Greek letter by its name), `N_b_Rd` for $N_{b.Rd}$ (a dot in a subscript becomes an underscore).
+
+You don't have to remember the spelling. Type `{=` and the block offers every name the sheet defines:
+
+![A text block with an opening brace and equals sign typed, and a menu below listing L_s, M_d and w_d, each marked Value from the sheet](../../../assets/text-blocks/value-menu.png)
+
+Keep typing to narrow the list, then <kbd>Enter</kbd> or <kbd>Tab</kbd> writes the token in full. While you edit, the token shows as you typed it; click away and the value takes its place.
+
+### What a token shows
+
+- **Exactly what its block shows.** The same number, unit and decimal places, so the sentence and the row never disagree. To quote a rounder figure, change the block: its **Decimal Rounding** in the right-click menu, or the unit beside its result. A percentage row set to 0 decimal places reads *91 %* in the sentence too.
+- **A function's formula**, for a function's name, as its definition shows it.
+- **The definition in force where the text sits.** If a name is defined twice, the text quotes the last definition above it. An opening paragraph can quote an input defined further down the page; it takes the first definition below.
+
+Renaming a variable or function sheet-wide (**Rename Variable**, **Rename Function**) renames its tokens too. Print and PDF export show the values.
+
+### When there's nothing to show
+
+A token whose name the sheet doesn't define, or whose block has an error, stays on show as the token itself, in red. Hover it for the reason, such as *t_gone is not defined on this sheet*. You get a visible hole rather than a blank or an old number.
+
+### What can't be quoted
+
+- **A result with no name.** A row like $M_{max}(w,\; L)$ on its own has nothing to quote. Give it a name, $M_1 := M_{max}(w,\; L)$, and quote `{=M_1}`.
+- **A table block.** Its name holds the whole grid; read the cell you want into a named maths block and quote that.
+- **A name an extension supplies**, such as a section property from the Sections panel or a physical constant you inserted. Those live behind the sheet, not on it; define one on the sheet ($I_1 := I_{b1.x}$) and quote that.
+- **Anywhere but a text block.** Descriptions beside blocks take no tokens.
+
+A token inside backticks stays as written: that's how to show one in a sentence without its value.
 
 ## Calcsheet properties in text
 
